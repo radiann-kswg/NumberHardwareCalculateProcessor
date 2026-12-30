@@ -1,0 +1,6 @@
+[submodule "structure"]
+	path = structure
+	url = https://github.com/radiann-kswg/NumberHardwareCalculateStructure
+[submodule "collection"]
+	path = collection
+	url = https://github.com/radiann-kswg/7400SeriesCollection
