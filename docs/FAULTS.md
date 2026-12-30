@@ -2,7 +2,7 @@
 
 盤面の配置が正しくても、接点が 1 本切れると別の値が演算器へ届く。たとえば定数 3 が 2 に変わると、3＋5 の表示が 7 になり得る。比較案 N2 では各入力で信号を調べ、誤った値を使う経路の数値表示を消す。
 
-[単線断線の図](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/d0021b1e0223f983d3f27fe5db591041622ceeab/docs/design/images/open-wire-check.png) ・ [受信回路の論理と点検用の語](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/d0021b1e0223f983d3f27fe5db591041622ceeab/docs/PORT.md)
+[単線断線の図](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/73bade0537145c1670f5695a5fa041be22511616/docs/design/images/open-wire-check.png) ・ [受信回路の論理と点検用の語](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/73bade0537145c1670f5695a5fa041be22511616/docs/PORT.md)
 
 ## 実演
 
@@ -37,7 +37,7 @@ node sim/demo.mjs --open C2.A OV examples/board-route.json
 
 ## 同じ値のまま切れる線を監視する
 
-並列の盤で 3 を分配し、加算器の B 入力だけ D2 を切る。3 の D2 はもともと 0 なので片引きでは和も積も表示される。先頭に `--window` を付けると全入力を [窓比較案](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/d0021b1e0223f983d3f27fe5db591041622ceeab/docs/WINDOW.md) に切り替える。受信端が中間電位に落ち着けば、パリティが合っていても信号を無効にする。
+並列の盤で 3 を分配し、加算器の B 入力だけ D2 を切る。3 の D2 はもともと 0 なので片引きでは和も積も表示される。先頭に `--window` を付けると全入力を [窓比較案](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/73bade0537145c1670f5695a5fa041be22511616/docs/WINDOW.md) に切り替える。受信端が中間電位に落ち着けば、パリティが合っていても信号を無効にする。
 
 ![案、採否は未決。3 の D2 が切れたとき、片引きは 8 と 15 を出す。窓比較は分配後なら和だけ、分配前なら和と積の両方を消す](design/images/window-board.png)
 
