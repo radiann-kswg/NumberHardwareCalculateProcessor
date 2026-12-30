@@ -11,8 +11,9 @@
 |---|---|---|---|
 | [parallel-add-mul.png](parallel-add-mul.png) | `BoardPair` | 3 と 5 を分配し、和と積を同時に出す並べ方。定数だけを変えた 3 例。README の冒頭 | docs/ARCHITECTURE.md「実験 02」、examples/board-pair.json |
 | [two-paths.png](two-paths.png) | `BoardPaths` | 127・1・−1 を並べ替えた 2 つの経路。段の OV と経路の OV の違い | docs/ARCHITECTURE.md「実験 01」、examples/board-left.json・board-right.json・recover.json |
+| [window-board.png](window-board.png) | `WindowBoard` | 和と積を同時に出す盤で 3 の D2 が切れたとき、切れた線を使う答えだけを消す案（N2 の比較案、採否は未決） | docs/FAULTS.md「同じ値のまま切れる線を監視する」、sim/verify_faults.mjs |
 
-書き出し: 2026-12-30（全図の数値を、でんきチップとヘッドアップデイジーに変更）。
+書き出し: 2026-12-30（窓比較の案の図を追加。ほかの図は変更なし）。
 
 ## 図の約束
 
