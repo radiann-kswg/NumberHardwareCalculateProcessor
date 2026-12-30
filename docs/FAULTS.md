@@ -2,7 +2,7 @@
 
 盤面の配置が正しくても、接点が 1 本切れると別の値が演算器へ届く。たとえば定数 3 が 2 に変わると、3＋5 の表示が 7 になり得る。比較案 N2 では各入力で信号を調べ、誤った値を使う経路の数値表示を消す。
 
-[単線断線の図](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/ed4bb936d4ae58fcff4fd3e4c33c551c880bcbaa/docs/design/images/open-wire-check.png) ・ [受信回路の論理と点検用の語](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/ed4bb936d4ae58fcff4fd3e4c33c551c880bcbaa/docs/PORT.md)
+[単線断線の図](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/8493c09939ad3c57c9ab78bc8fc530b25c276bff/docs/design/images/open-wire-check.png) ・ [受信回路の論理と点検用の語](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/8493c09939ad3c57c9ab78bc8fc530b25c276bff/docs/PORT.md)
 
 ## 実演
 
