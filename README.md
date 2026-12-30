@@ -20,6 +20,8 @@ node sim/verify.mjs
 
 | 実験 | 読み取ること |
 |---|---|
+| [最初の 4 枚](examples/board-add.json) | 定数を加算器の左と上に置き、右の表示器で 8 を読む |
+| [直進と左右の曲がり](examples/board-route.json) | 7 か所の接続を追い、D3 に −106 と経路 OV が届くことを確認する |
 | [3 と 5 の並列計算](examples/board-pair.json) | A1 に和の 8、D2 に積の 15。定数を変えると両方が変化する |
 | [左から加算](examples/board-left.json) ・ [右から加算](examples/board-right.json) | 同じ 127 を表示しても経路の OV が変わる |
 | [途中だけ OV](examples/recover.json) | 最終段の OV が 0 に戻っても経路の OV は 1 |

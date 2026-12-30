@@ -7,13 +7,14 @@ const model = local ? pathToFileURL(resolve(local, 'model/gates.mjs')) :
   new URL('../structure/model/gates.mjs', import.meta.url);
 if (local) console.error('Local Structure:', model.href);
 if (!existsSync(model)) {
-  throw new Error('Missing model/gates.mjs. Set NUMHWC_STRUCTURE to the NumberHardwareCalculateStructure checkout (README.md).');
+  throw new Error('Missing model/gates.mjs. Run git submodule update --init -- structure or check NUMHWC_STRUCTURE (README.md).');
 }
 const { encode, add8, mul8, decode } = await import(model);
 export { decode };
 
 export function run(rows) {
-  const ports = new Map([['CONST8', 3], ['ADD8', 4], ['MUL8', 4], ['SPLIT', 3], ['DISPLAY16', 3]]);
+  const ports = new Map([['CONST8', 3], ['ADD8', 4], ['MUL8', 4], ['SPLIT', 3],
+    ['DISPLAY16', 3], ['WIRE', 3], ['LEFT', 3], ['RIGHT', 3]]);
   const nodes = new Map(), used = new Map(), visiting = new Set();
   if (!Array.isArray(rows)) throw new Error('expected module list');
   for (const row of rows) {
@@ -40,13 +41,13 @@ export function run(rows) {
     if (signals.has(id)) return signals.get(id);
     visiting.add(id);
     const [kind, , a, b] = nodes.get(id);
-    if (kind === 'CONST8') signals.set(id, { word: encode(a), pathOV: false });
-    if (kind === 'ADD8' || kind === 'MUL8') {
+    if (kind === 'CONST8') {
+      signals.set(id, { word: encode(a), pathOV: false });
+    } else if (kind === 'ADD8' || kind === 'MUL8') {
       const x = evaluate(a), y = evaluate(b);
       const result = (kind === 'ADD8' ? add8 : mul8)(x.word, y.word);
       signals.set(id, { ...result, pathOV: x.pathOV || y.pathOV || result.ov });
-    }
-    if (kind === 'DISPLAY16' || kind === 'SPLIT') {
+    } else {
       const { word, pathOV } = evaluate(a);
       signals.set(id, { word, pathOV });
     }

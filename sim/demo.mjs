@@ -1,24 +1,24 @@
 import { readFileSync } from 'node:fs';
 import { run, decode } from './patch.mjs';
-import { connect, layout } from './board.mjs';
+import { trace, layout } from './board.mjs';
 
 const paths = process.argv.slice(2);
-if (!paths.length) paths.push(...['add', 'board-left', 'board-right', 'recover', 'board-pair'].map(
+if (!paths.length) paths.push(...['board-add', 'board-left', 'board-right', 'recover', 'board-pair', 'board-route'].map(
   name => new URL('../examples/' + name + '.json', import.meta.url)));
 const bit = flag => flag === undefined ? '-' : Number(flag);
 for (const path of paths) {
   try {
     const spec = JSON.parse(readFileSync(path, 'utf8'));
-    const rows = Array.isArray(spec) ? spec : connect(spec);
+    const { rows, links } = Array.isArray(spec) ? { rows: spec } : trace(spec);
     const signals = run(rows);
     console.log('\n' + (path.pathname ?? path).split(/[\\/]/).pop());
-    if (!Array.isArray(spec)) {
+    if (links) {
       console.log(layout(spec));
+      console.log(links.join('\n'));
       for (const [kind, id, a, b] of rows) {
-        if (kind === 'ADD8') console.log(id + ' = ' + a + ' + ' + b);
-        if (kind === 'MUL8') console.log(id + ' = ' + a + ' * ' + b);
-        if (kind === 'SPLIT') console.log(id + ' <- ' + a + ' (two outputs)');
-        if (kind === 'DISPLAY16') console.log(id + ' <- ' + a);
+        if (kind === 'ADD8' || kind === 'MUL8') {
+          console.log(id, '=', a, kind === 'ADD8' ? '+' : '*', b);
+        }
       }
     }
     console.log('ID          Module     INT8  D[15:0]  C Z N OV pathOV');

@@ -1,9 +1,40 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { run } from './patch.mjs';
-import { connect } from './board.mjs';
+import { connect, trace } from './board.mjs';
 
 const load = name => JSON.parse(readFileSync(new URL('../examples/board-' + name + '.json', import.meta.url)));
+const minimum = load('add');
+assert.deepEqual(trace(minimum).links, ['A2.E.Y -> B2.W.A', 'B1.S.Y -> B2.N.B', 'B2.E.Y -> C2.W.A']);
+for (const [a,b,word,ov,c] of [[3,5,8,false,false],[100,50,0xff96,true,false],[-1,1,0,false,true]]) {
+  minimum.tiles[0][3] = a;
+  minimum.tiles[1][3] = b;
+  const values = run(connect(minimum));
+  assert.deepEqual(values.get('C2'), { word, pathOV: ov });
+  assert.equal(values.get('B2').c, c);
+}
+const route = load('route');
+assert.deepEqual(run(connect(route)).get('D3'), { word: 0xff96, pathOV: true });
+assert.equal(trace(route).links.length, 7);
+route.tiles.find(row => row[0] === 'C2')[1] = 'LEFT';
+assert.throws(() => connect(route), /open/);
+// Independent geometry: enumerate the source and sink around a fixed center tile.
+for (const [incoming, source, left, straight, right] of [
+  ['N','B3','A2','B1','C2'], ['E','A2','B1','C2','B3'],
+  ['S','B1','C2','B3','A2'], ['W','C2','B3','A2','B1']
+]) {
+  const facing = { A2: 'W', B1: 'N', C2: 'E', B3: 'S' };
+  for (const [kind, sink] of [['LEFT',left], ['WIRE',straight], ['RIGHT',right]]) {
+    const board = { tiles: [[source,'CONST8',incoming,-3], ['B2',kind,facing[sink]],
+      [sink,'DISPLAY16',facing[sink]]] };
+    assert.deepEqual(run(connect(board)).get(sink), { word: 0xfffd, pathOV: false });
+    board.tiles[1][2] = facing[source];
+    assert.throws(() => connect(board), /Y-Y/);
+  }
+}
+const isolatedLoop = { tiles: [['A1','RIGHT','E'],['B1','RIGHT','S'],['B2','RIGHT','W'],
+  ['A2','RIGHT','N'],['C3','CONST8','E',5],['D3','DISPLAY16','E']] };
+assert.throws(() => run(connect(isolatedLoop)), /cycle/);
 const left = load('left'), right = load('right');
 assert.deepEqual(run(connect(left)).get('D3'), { word: 127, pathOV: true });
 assert.deepEqual(run(connect(right)).get('C3'), { word: 127, pathOV: false });
@@ -22,6 +53,8 @@ assert.throws(() => connect({ tiles: [['B2','CONST8','E',1], ['C2','DISPLAY16','
 assert.throws(() => connect({ tiles: [['B2','CONST8','E',1], ['C2','DISPLAY16','E','B2']] }), /tile/);
 console.log('PASS: placement, rotation, missing or conflicting ports');
 const pair = load('pair');
+assert.deepEqual(trace(pair).links.filter(link => link.startsWith('C1.')).sort(),
+  ['C1.S.Y2 -> C2.N.B', 'C1.W.Y1 -> B1.E.A']);
 const both = run(connect(pair));
 assert.deepEqual(both.get('A1'), { word: 8, pathOV: false });
 assert.deepEqual(both.get('D2'), { word: 15, pathOV: false });
