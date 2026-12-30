@@ -42,7 +42,7 @@ void updatePanel(panel::Frame& frame, uint16_t word, bool good, bool settled, bo
 }
 ```
 
-表示先への転送は表示器側の `showGFX` または `showLVGL` を使う。盤面の INT8 で −106 は DEC −106、HEX 96、ポート上では FF96。FP16 の例 C380 は DEC −3.75 と HEX C380。FP16 は表示器単体での試験に限る。CPU への接続前に型を区別する方法、全 16 bit の誤り検査、更新のタイミングを決める。表示器の電源・レベル変換、ピン配置は未確定。
+画面への転送、INT8・FP16 の書式と値の例は表示器の README が正本。盤面では INT8 だけを渡し、FP16 は表示器単体での試験に限る。CPU への接続前に型を区別する方法、全 16 bit の誤り検査、更新のタイミングを決める。表示器の電源・レベル変換、ピン配置は未確定。
 
 ## KiCad と製造の確認順
 
