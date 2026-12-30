@@ -14,7 +14,7 @@
 
 `node sim/demo.mjs examples/board-pair.json` の出力から、分配器 C1 の西辺 Y1 が B1 の東辺 A、南辺 Y2 が C2 の北辺 B に向かうことを確認する。B2 の東辺 Y1 は C2 の西辺 A、北辺 Y2 は B1 の南辺 B に向かう。二口を一括して扱わず、個々のリンクで D0〜D15 と状態線の対応を記録する。
 
-上流の [4 語の検査](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/1466d62b14d9f1ebdeec68670c2372f908dfabb7/docs/ELECTRICAL.md) は受信端を観測できることが前提。とくに配線タイルをまたぐ経路は、到着点だけの比較では異常の位置が分からない。接点と配線長を数え、バッファを挟む位置ごとに負荷と整定の条件を分けて確認する。
+上流の [4 語の検査](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/a118f246d14da1e2b3440891b8cbc391dd08d5ef/docs/ELECTRICAL.md) は受信端を観測できることが前提。とくに配線タイルをまたぐ経路は、到着点だけの比較では異常の位置が分からない。接点と配線長を数え、バッファを挟む位置ごとに負荷と整定の条件を分けて確認する。
 
 ## KiCad と製造の確認順
 
