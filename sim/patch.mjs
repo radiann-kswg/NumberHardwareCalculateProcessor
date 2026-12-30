@@ -11,9 +11,11 @@ if (!existsSync(model)) {
 }
 const { encode, add8, mul8, decode } = await import(model);
 const { lines, transmit, openLines, receive } = await import(new URL('link.mjs', model));
+const { receiveWindow } = await import(new URL('window.mjs', model));
 export { decode };
 
-export function run(rows, open) {
+export function run(rows, open, receiver = 'pull') {
+  if (receiver !== 'pull' && receiver !== 'window') throw new Error('unknown receiver');
   const ports = new Map([['CONST8', 3], ['ADD8', 4], ['MUL8', 4], ['SPLIT', 3],
     ['DISPLAY16', 3], ['WIRE', 3], ['LEFT', 3], ['RIGHT', 3]]);
   const nodes = new Map(), used = new Map(), visiting = new Set();
@@ -42,9 +44,9 @@ export function run(rows, open) {
   let injected = false;
   function input(src, at) {
     const frame = transmit(evaluate(src));
-    if (at !== open?.at) return receive(frame);
-    injected = true;
-    return receive(openLines(frame, 2 ** pin));
+    const mask = at === open?.at ? 2 ** pin : 0;
+    if (mask) injected = true;
+    return receiver === 'window' ? receiveWindow(frame, mask) : receive(openLines(frame, mask));
   }
 
   function evaluate(id) {

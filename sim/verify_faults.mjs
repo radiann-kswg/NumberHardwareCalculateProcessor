@@ -9,6 +9,8 @@ const add = board('add'), pair = board('pair');
 const error = { err: true };
 assert.deepEqual(run(add, { at: 'B2.A', line: 'D0' }).get('C2'), error);
 assert.deepEqual(run(add, { at: 'B2.A', line: 'D2' }).get('C2'), { word: 8, pathOV: false });
+assert.deepEqual(run(add, { at: 'B2.A', line: 'D2' }, 'window').get('C2'), error);
+assert.throws(() => run(add, undefined, 'unknown'), /receiver/);
 assert.deepEqual(run(add, { at: 'C2.A', line: 'D3' }).get('C2'), error);
 assert.throws(() => run(add, { at: 'C2.B', line: 'D0' }), /input/);
 assert.throws(() => run(add, { at: 'B2.A', line: 'D16' }), /line/);
@@ -25,6 +27,7 @@ let total = 0, blocked = 0;
 for (const name of ['add', 'pair', 'route', 'left', 'right']) {
   const rows = board(name);
   const normal = run(rows);
+  assert.deepEqual(run(rows, undefined, 'window'), normal);
   for (const [kind, id, ...sources] of rows) {
     if (kind === 'CONST8') continue;
     const downstream = new Set([id]);
@@ -44,7 +47,10 @@ for (const name of ['add', 'pair', 'route', 'left', 'right']) {
         const line = i < 16 ? 'D' + i : ['OV', 'P', 'OK'][i - 16];
         const changed = level !== Number(i >= 8 && i < 16);
         const actual = run(rows, { at, line });
+        const monitored = run(rows, { at, line }, 'window');
         for (const [target, signal] of normal) {
+          assert.deepEqual(monitored.get(target), downstream.has(target) ? error : signal,
+            ['window', name, at, line, target].join(' '));
           assert.deepEqual(actual.get(target), changed && downstream.has(target) ? error : signal,
             [name, at, line, target].join(' '));
         }
@@ -55,4 +61,5 @@ for (const name of ['add', 'pair', 'route', 'left', 'right']) {
   }
 }
 assert.equal(total, (3 + 8 + 7 + 5 + 5) * 19);
-console.log('PASS:', total, 'board opens,', blocked, 'blocked at receiver');
+assert.equal(blocked, 316);
+console.log('PASS:', total, 'board opens, blocked: pull', blocked, 'window', total);

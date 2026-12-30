@@ -2,7 +2,7 @@
 
 盤面の配置が正しくても、接点が 1 本切れると別の値が演算器へ届く。たとえば定数 3 が 2 に変わると、3＋5 の表示が 7 になり得る。比較案 N2 では各入力で信号を調べ、誤った値を使う経路の数値表示を消す。
 
-[単線断線の図](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/8493c09939ad3c57c9ab78bc8fc530b25c276bff/docs/design/images/open-wire-check.png) ・ [受信回路の論理と点検用の語](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/8493c09939ad3c57c9ab78bc8fc530b25c276bff/docs/PORT.md)
+[単線断線の図](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/efc0a49ceef354e552e514e27a8a37a2710f7c08/docs/design/images/open-wire-check.png) ・ [受信回路の論理と点検用の語](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/efc0a49ceef354e552e514e27a8a37a2710f7c08/docs/PORT.md)
 
 ## 実演
 
@@ -34,6 +34,26 @@ node sim/demo.mjs --open C2.A OV examples/board-route.json
 2. [計算](../sim/patch.mjs) は有効な結線を 1 本ずつ送信、断線の注入、受信の順に扱う。演算に入る前と表示器の入力端でも検査する。送信の P を先に生成するため、受け側の変化を再計算で隠さない。
 3. 不良入力を受けたユニットは OK=0 を下流へ伝える。数値 0 や前の値は表示しない。SPLIT の出力後は受け側ごとに独立判定する。両出力とも接続が必要。
 4. このモデルは配線タイルも各辺で検査する能動案。受動配線なら途中検査点は存在せず、次の能動入力で一括して検査する。故障位置の特定や通電直後の動作は対象外。
+
+## 同じ値のまま切れる線を監視する
+
+並列の盤で 3 を分配し、加算器の B 入力だけ D2 を切る。3 の D2 はもともと 0 なので片引きでは和も積も表示される。先頭に `--window` を付けると全入力を [窓比較案](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/efc0a49ceef354e552e514e27a8a37a2710f7c08/docs/WINDOW.md) に切り替える。受信端が中間電位に落ち着けば、パリティが合っていても信号を無効にする。
+
+```powershell
+node sim/demo.mjs --open B1.B D2 examples/board-pair.json
+node sim/demo.mjs --window --open B1.B D2 examples/board-pair.json
+node sim/demo.mjs --window --open B2.A D2 examples/board-pair.json
+```
+
+| 受信方式と場所 | A1（和） | D2（積） | 終了コード |
+|---|---:|---:|---:|
+| 片引き・分配後 | 8 | 15 | 0 |
+| 窓比較・分配後 | ERR | 15 | 2 |
+| 窓比較・分配前 | ERR | ERR | 2 |
+
+従来の 2 語点検を周期的に行う案では、送信端すべてに試験語切替を置き、点検中は計算結果を隔離する必要がある。検出まで最大で次の該当語まで待ち、点検停止も別に監視する。窓比較は 26 極案の追加端子や試験周期が不要。受信回路の規模と遅延が増えるため、まず [1 線での評価](../hw/README.md#窓比較案の評価順) を推奨する。N2 審査前。
+
+5 盤面の同じ 532 件で、片引きの無変化 216 件も含めて全件で故障入力とその下流だけを無効化。正常時は全ユニットが従来方式と一致した。[Wolfram](../sim/verify_faults.wl) で並列盤の窓判定だけを独立に調べると、両方を消す 38 件、和だけ 57 件、積だけ 57 件。対象は整定後の持続断。画面に反映するまでの時間や瞬断の記憶は含まない。
 
 ## 方式の比較と確認結果
 

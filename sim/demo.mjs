@@ -3,10 +3,12 @@ import { run, decode } from './patch.mjs';
 import { trace, layout } from './board.mjs';
 
 const paths = process.argv.slice(2);
+const receiver = paths[0] === '--window' ? 'window' : 'pull';
+if (receiver === 'window') paths.shift();
 let open;
 if (paths[0] === '--open') {
   if (paths.length !== 4) {
-    console.error('Usage: node sim/demo.mjs --open B2.A D0 examples/board-add.json');
+    console.error('Usage: node sim/demo.mjs [--window] --open B2.A D0 examples/board-add.json');
     process.exit(1);
   }
   paths.shift();
@@ -19,8 +21,9 @@ for (const path of paths) {
   try {
     const spec = JSON.parse(readFileSync(path, 'utf8'));
     const { rows, links } = Array.isArray(spec) ? { rows: spec } : trace(spec);
-    const signals = run(rows, open);
+    const signals = run(rows, open, receiver);
     console.log('\n' + (path.pathname ?? path).split(/[\\/]/).pop());
+    if (receiver === 'window') console.log('RX window (settled)');
     if (open) console.log('OPEN', open.at, open.line);
     if (links) {
       console.log(layout(spec));
