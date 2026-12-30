@@ -40,9 +40,11 @@ for (const path of paths) {
       }
       const { word, c, z, n, ov, pathOV, full } = signals.get(id);
       const hex = word.toString(16).toUpperCase().padStart(4, '0');
+      const panel = kind === 'DISPLAY16'
+        ? 'DEC ' + decode(word) + ' HEX ' + hex.slice(-2) + (pathOV ? ' OV' : ' OK') : '';
       console.log(id.padEnd(11), kind.padEnd(10), String(decode(word)).padStart(4),
         ' 0x' + hex + '  ', bit(c), bit(z), bit(n), bit(ov), '  ', bit(pathOV),
-        full === undefined ? '' : 'full=0x' + full.toString(16).toUpperCase().padStart(4, '0'));
+        full === undefined ? panel : 'full=0x' + full.toString(16).toUpperCase().padStart(4, '0'));
     }
   } catch (error) {
     console.error(String(path), 'ERR', error.message);
