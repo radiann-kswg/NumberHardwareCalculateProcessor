@@ -1,0 +1,8 @@
+[
+  ["CONST8", "a", 127],
+  ["CONST8", "b", 1],
+  ["CONST8", "c", -1],
+  ["ADD8", "first", "b", "c"],
+  ["ADD8", "last", "a", "first"],
+  ["DISPLAY16", "out", "last"]
+]

@@ -1,0 +1,29 @@
+# NumHwC8x2 ｜ NumberHardwareCalculateProcessor
+
+ブロックの位置と向きが計算式になる卓上計算機。4 列 × 3 行の試験盤で定数、加算、乗算、分配、表示を組み替える。現在動くのは静的な論理モデル。物理接点と演算回路は審査前。
+
+![同じ定数で加算の順だけを変える。答えは両方127。左だけ途中で桁あふれが起こる](docs/design/images/two-paths.png)
+
+## 動かす
+
+Node.js 24 で確認。リポジトリのルートで、固定した [NumberHardwareCalculateStructure](https://github.com/radiann-kswg/NumberHardwareCalculateStructure) だけを取得する。部品資料用の `collection/` は論理試験には不要。
+
+```powershell
+git submodule update --init -- structure
+node structure/model/verify.mjs
+node sim/demo.mjs examples/board-pair.json
+node sim/demo.mjs
+node sim/verify.mjs
+```
+
+開発中に限り、環境変数 `NUMHWC_STRUCTURE` に独立した上流のルートを指定できる。固定版を試すときは変数を解除し、起動時に `Local Structure` と表示されないことを確認する。
+
+| 実験 | 読み取ること |
+|---|---|
+| [3 と 5 の並列計算](examples/board-pair.json) | A1 に和の 8、D2 に積の 15。定数を変えると両方が変化する |
+| [左から加算](examples/board-left.json) ・ [右から加算](examples/board-right.json) | 同じ 127 を表示しても経路の OV が変わる |
+| [途中だけ OV](examples/recover.json) | 最終段の OV が 0 に戻っても経路の OV は 1 |
+
+[盤面と実験の解説](docs/ARCHITECTURE.md) ・ [実物の試作条件](hw/README.md) ・ [上流の演算仕様](https://github.com/radiann-kswg/NumberHardwareCalculateStructure)
+
+[MIT](LICENSE) ・ [会話用設定の利用条件](ROLEPLAY-LICENSE.md)

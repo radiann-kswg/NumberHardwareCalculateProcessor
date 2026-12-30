@@ -1,0 +1,6 @@
+[
+  ["CONST8", "a", 3],
+  ["CONST8", "b", 5],
+  ["ADD8", "sum", "a", "b"],
+  ["DISPLAY16", "out", "sum"]
+]

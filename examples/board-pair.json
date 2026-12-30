@@ -1,0 +1,12 @@
+{
+  "tiles": [
+    ["D1", "CONST8", "W", 5],
+    ["A2", "CONST8", "E", 3],
+    ["C1", "SPLIT", "W"],
+    ["B2", "SPLIT", "E"],
+    ["B1", "ADD8", "W"],
+    ["C2", "MUL8", "E"],
+    ["A1", "DISPLAY16", "W"],
+    ["D2", "DISPLAY16", "E"]
+  ]
+}
