@@ -1,0 +1,44 @@
+# NumHwCP8x2 の断線検査と表示抑止
+
+盤面の配置が正しくても、接点が 1 本切れると別の値が演算器へ届く。たとえば定数 3 が 2 に変わると、3＋5 の表示が 7 になり得る。比較案 N2 では各入力で信号を調べ、誤った値を使う経路の数値表示を消す。
+
+[単線断線の図](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/ed4bb936d4ae58fcff4fd3e4c33c551c880bcbaa/docs/design/images/open-wire-check.png) ・ [受信回路の論理と点検用の語](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/ed4bb936d4ae58fcff4fd3e4c33c551c880bcbaa/docs/PORT.md)
+
+## 実演
+
+リポジトリのルートで `git submodule update --init -- structure` を実行する。`--open` の後に受け側のマスと入力名、信号名、盤面を指定する。たとえば B2.A は B2 の入力 A。指定できるのは D0〜D15、OV、P、OK から 1 本。
+
+```powershell
+node sim/demo.mjs examples/board-add.json
+node sim/demo.mjs --open B2.A D0 examples/board-add.json
+node sim/demo.mjs --open B2.A D2 examples/board-add.json
+node sim/demo.mjs --open B1.B D0 examples/board-pair.json
+node sim/demo.mjs --open B2.A D0 examples/board-pair.json
+node sim/demo.mjs --open C2.A OV examples/board-route.json
+```
+
+| 盤面 | 断線 | 表示結果 | 理由 |
+|---|---|---|---|
+| 4 枚 | なし | C2 に 8 | 正常 |
+| 4 枚 | B2.A の D0 | C2 は ERR | 3 が 2 に変化。加算器が入力を拒否 |
+| 4 枚 | B2.A の D2 | C2 に 8 | 元から 0。電気的な導通は証明できない |
+| 並列 | B1.B の D0 | A1 は ERR、D2 に 15 | 分配後の和の経路だけで異常 |
+| 並列 | B2.A の D0 | A1・D2 とも ERR | 分配前の共通入力に異常 |
+| 引き回し | C2.A の OV | D3 は ERR | 数値が −106 のままでも、経路 OV が消えると検査に失敗 |
+
+正常な表示は終了コード 0。構成・引数の誤りは 1。受信エラーは 2 で、該当するユニットに `ERR (blank)` を示す。未検出の断線でも値が変わらなければ 0 になる。
+
+## 検査の境界
+
+1. [配置](../sim/board.mjs) が出力と入力の向きを調べる。空き端子、衝突、閉路など構成自体の誤りは盤面全体を拒否する。
+2. [計算](../sim/patch.mjs) は有効な結線を 1 本ずつ送信、断線の注入、受信の順に扱う。演算に入る前と表示器の入力端でも検査する。送信の P を先に生成するため、受け側の変化を再計算で隠さない。
+3. 不良入力を受けたユニットは OK=0 を下流へ伝える。数値 0 や前の値は表示しない。SPLIT の出力後は受け側ごとに独立判定する。両出力とも接続が必要。
+4. このモデルは配線タイルも各辺で検査する能動案。受動配線なら途中検査点は存在せず、次の能動入力で一括して検査する。故障位置の特定や通電直後の動作は対象外。
+
+## 方式の比較と確認結果
+
+- 符号拡張だけでは下位の誤値 896 件を見逃す（256 語 × 数値線 16 本）。接続の有無だけを別線で知らせても、D0 だけの断線は通る。
+- P と OK を使う案は既存の 16 bit 表現を保つ。経路 OV の 2 状態も含めた 9,728 件で誤値・誤 OV の受理は 0 件。無変化の 4,608 件には点検用の語を別途使う。2 本断線では 87,552 件中 4,608 件を見逃す。
+- 上位 8 本に下位 8 本の反転を出して両側を L に引く案では、各対の両方が 0 になった異常を識別できる。符号拡張との互換性を失い、OV の保護も別に必要。今回は比較に留める。
+
+[結合試験](../sim/verify_faults.mjs) は 5 盤面の 28 接続 × 19 線で 532 件を注入。316 件で不良入力から到達するユニットだけを無効化し、216 件は信号が変化しない。[Wolfram](../sim/verify_faults.wl) は並列盤面の 8 接続について、上流 2 本、和側入力 2 本、積側入力 2 本、和と積の表示直前の順に各接続を無効化し、両表示の許可を独立に計算する。

@@ -10,7 +10,7 @@
 
 ## 作業別の入口
 
-- 盤面は [アーキテクチャ](docs/ARCHITECTURE.md)、接点・ベース・製造準備は [試作条件](hw/README.md) を先に確認する。
+- CPU 全体の要件と審査状態は [要件表](docs/REQUIREMENTS.md) で管理する。盤面は [アーキテクチャ](docs/ARCHITECTURE.md)、断線と表示抑止は [異常時の動作](docs/FAULTS.md)、接点・ベース・製造準備は [試作条件](hw/README.md) を確認する。
 - 結線を変えたら `node sim/verify.mjs` と `node sim/demo.mjs` で正常例と異常例を照合。回転、誤接続、経路 OV と段の OV の違いを含める。参照した上流の版とローカル指定の有無を書く。
 - 演算・信号は独立した NumberHardwareCalculateStructure、部品資料は 7400SeriesCollection で扱う。structure/・collection/ 内で編集しない。上流反映前の試験は [README](README.md) の環境変数で行い、参照更新は上流の push 後に行う。
 

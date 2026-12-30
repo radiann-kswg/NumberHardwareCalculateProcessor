@@ -1,6 +1,8 @@
 # NumHwCP8x2 ｜ NumberHardwareCalculateProcessor
 
-ブロックの位置と向きが計算式になる卓上計算機。4 列 × 3 行の試験盤で定数、加算、乗算、分配、表示を組み替える。現在動くのは静的な論理モデル。物理接点と演算回路は審査前。
+ブロックの位置と向きが計算式になるハードウェアブループリント CPU。CP は Calculate Processor の略。4 列 × 3 行の試験盤で定数、加算、乗算、分配、表示を組み替える。現在動くのは静的な論理モデル。物理接点と演算回路は審査前。
+
+[CPU 全体の要件と段階](docs/REQUIREMENTS.md) ・ [断線の実験](docs/FAULTS.md) ・ [ユニットごとの回路構造（Structure）](https://github.com/radiann-kswg/NumberHardwareCalculateStructure)
 
 ![3 と 5 を対角に置いた分配器で加算器と乗算器に送り、左上に和の 8、右下に積の 15 を表示する](docs/design/images/parallel-add-mul.png)
 
