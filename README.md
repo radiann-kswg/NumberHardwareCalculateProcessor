@@ -20,7 +20,7 @@ node sim/verify.mjs
 
 同じ 0 のまま切れた線を比較するには [受信端の常時監視実験](docs/FAULTS.md#同じ値のまま切れる線を監視する) を参照。既定は片引き、`--window` は窓比較案。
 
-数字表示ブロックの試験には `git submodule update --init -- display` も実行する。[表示器の固定版](https://github.com/radiann-kswg/NumberDisplay8x2_for-GFX-and-LVGL/tree/ee88a18cc5a86ea9cd9e004f6fbb5a3cdb2909d4) にビルド方法とプレビューがある。実演の DISPLAY16 行はポート全体の 4 桁と、画面の DEC・HEX（INT8 は 2 桁）を分けて示す。FP16 は表示器単体の試験入力。でんきチップは字形の再生成専用で、通常の表示には不要。再生成は表示器の独立作業コピーで行う。
+数字表示ブロックの試験には `git submodule update --init -- display` も実行する。[表示器の固定版](https://github.com/radiann-kswg/NumberDisplay8x2_for-GFX-and-LVGL/tree/db53287c8c724de0527d898a8493666e8a13912f) にビルド方法とプレビューがある。実演の DISPLAY16 行はポート全体の 4 桁と、画面の DEC・HEX（INT8 は 2 桁）を分けて示す。FP16 は表示器単体の試験入力。でんきチップは字形の再生成専用で、通常の表示には不要。再生成は表示器の独立作業コピーで行う。
 
 開発中に限り、環境変数 `BLUEPRINT_STRUCTURE_DIR` に独立した上流のルートを指定できる。固定版を試すときは変数を解除し、起動時に `Local Structure` と表示されないことを確認する。
 
