@@ -10,9 +10,10 @@ if (!existsSync(model)) {
   throw new Error('Missing model/gates.mjs. Run git submodule update --init -- structure or check BLUEPRINT_STRUCTURE_DIR (README.md).');
 }
 const { encode, add8, mul8, decode } = await import(model);
+const { lines, transmit, openLines, receive } = await import(new URL('link.mjs', model));
 export { decode };
 
-export function run(rows) {
+export function run(rows, open) {
   const ports = new Map([['CONST8', 3], ['ADD8', 4], ['MUL8', 4], ['SPLIT', 3],
     ['DISPLAY16', 3], ['WIRE', 3], ['LEFT', 3], ['RIGHT', 3]]);
   const nodes = new Map(), used = new Map(), visiting = new Set();
@@ -36,6 +37,16 @@ export function run(rows) {
   }
 
   const signals = new Map();
+  const pin = open === undefined ? -1 : lines.indexOf(open?.line);
+  if (open !== undefined && pin < 0) throw new Error('unknown open line');
+  let injected = false;
+  function input(src, at) {
+    const frame = transmit(evaluate(src));
+    if (at !== open?.at) return receive(frame);
+    injected = true;
+    return receive(openLines(frame, 2 ** pin));
+  }
+
   function evaluate(id) {
     if (visiting.has(id)) throw new Error('cycle at ' + id);
     if (signals.has(id)) return signals.get(id);
@@ -44,17 +55,20 @@ export function run(rows) {
     if (kind === 'CONST8') {
       signals.set(id, { word: encode(a), pathOV: false });
     } else if (kind === 'ADD8' || kind === 'MUL8') {
-      const x = evaluate(a), y = evaluate(b);
-      const result = (kind === 'ADD8' ? add8 : mul8)(x.word, y.word);
-      signals.set(id, { ...result, pathOV: x.pathOV || y.pathOV || result.ov });
+      const x = input(a, id + '.A'), y = input(b, id + '.B');
+      if (x.err || y.err) signals.set(id, { err: true });
+      else {
+        const result = (kind === 'ADD8' ? add8 : mul8)(x.word, y.word);
+        signals.set(id, { ...result, pathOV: x.pathOV || y.pathOV || result.ov });
+      }
     } else {
-      const { word, pathOV } = evaluate(a);
-      signals.set(id, { word, pathOV });
+      signals.set(id, input(a, id + '.A'));
     }
     visiting.delete(id);
     return signals.get(id);
   }
   for (const id of nodes.keys()) evaluate(id);
+  if (open !== undefined && !injected) throw new Error('unknown open input');
   for (const [kind, id] of rows) {
     if (kind === 'DISPLAY16') continue;
     if (!used.has(id)) throw new Error('unused output: ' + id);

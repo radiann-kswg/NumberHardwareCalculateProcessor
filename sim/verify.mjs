@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { run } from './patch.mjs';
 import './verify_board.mjs';
+import './verify_faults.mjs';
 
 const example = name => JSON.parse(readFileSync(new URL('../examples/' + name + '.json', import.meta.url)));
 const simple = example('add');
