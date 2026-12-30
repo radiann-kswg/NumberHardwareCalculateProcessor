@@ -4,3 +4,6 @@
 [submodule "collection"]
 	path = collection
 	url = https://github.com/radiann-kswg/7400SeriesCollection
+[submodule "display"]
+	path = display
+	url = https://github.com/radiann-kswg/NumberDisplay8x2_for-GFX-and-LVGL.git

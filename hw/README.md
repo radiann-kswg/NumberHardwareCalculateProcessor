@@ -14,15 +14,28 @@
 
 `node sim/demo.mjs examples/board-pair.json` の出力から、分配器 C1 の西辺 Y1 が B1 の東辺 A、南辺 Y2 が C2 の北辺 B に向かうことを確認する。B2 の東辺 Y1 は C2 の西辺 A、北辺 Y2 は B1 の南辺 B に向かう。二口を一括して扱わず、個々のリンクで D0〜D15 と状態線の対応を記録する。
 
-上流の [4 語の検査](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/ed4bb936d4ae58fcff4fd3e4c33c551c880bcbaa/docs/ELECTRICAL.md) は受信端を観測できることが前提。とくに配線タイルをまたぐ経路は、到着点だけの比較では異常の位置が分からない。接点と配線長を数え、バッファを挟む位置ごとに負荷と整定の条件を分けて確認する。
+上流の [4 語の検査](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/8493c09939ad3c57c9ab78bc8fc530b25c276bff/docs/ELECTRICAL.md) は受信端を観測できることが前提。とくに配線タイルをまたぐ経路は、到着点だけの比較では異常の位置が分からない。接点と配線長を数え、バッファを挟む位置ごとに負荷と整定の条件を分けて確認する。
 
 ## 断線対策を含む接点案
 
 26 極を数値 16、経路 OV・P・OK 各 1、GND 6、VALID 予約 1 に割り当てる案。従来案の ERR は受信側で生成し、空いた線を OK、予備を P にする。電源は別系統。空きはなく、型識別を追加する場合は再検討が必要。予約極は未接続の論理入力を作らない。ピン番号や GND 配置は未決。
 
-各入力端に [単線点検の 2 語と OK=0 の試験](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/ed4bb936d4ae58fcff4fd3e4c33c551c880bcbaa/docs/PORT.md) を適用できる試験送信器を検討する。受信データ、検査出力、表示許可を別々に観測する。計算結果だけから断線箇所を推定しない。
+各入力端に [単線点検の 2 語と OK=0 の試験](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/8493c09939ad3c57c9ab78bc8fc530b25c276bff/docs/PORT.md) を適用できる試験送信器を検討する。受信データ、検査出力、表示許可を別々に観測する。計算結果だけから断線箇所を推定しない。
 
 表示抑止案は設定変更前に全数値を消し、設定のバウンス終了から各分岐の最終受信検査までの最長経路が整定してから読取りを許す。表示器は読取り許可と局所 GOOD が揃ったときだけ数値を出す。瞬断を記憶する機能、消灯制御の回路、電源投入時の状態は未設計。各ブロックの最大電流、GND 差、逆接・短絡・無通電側への流入を盤面全体で審査する。
+
+## 数字表示ブロックとの接続
+
+[表示器の固定版](https://github.com/radiann-kswg/NumberDisplay8x2_for-GFX-and-LVGL/tree/ee88a18cc5a86ea9cd9e004f6fbb5a3cdb2909d4) に型・16 bit の語・表示許可・経路 OV を渡す。表示更新時は同じ時点の信号を渡し、異常時も必ず画面を更新して前値を消す。INT8 の入力は、受信検査前に 1 byte へ切り詰めない。表示専用のマイコンを用いる場合も演算や結線の制御は担当させない。
+
+```cpp
+#include "../display/panel.h"  // hw/ 配下のソースから
+void updatePanel(panel::Frame& frame, uint16_t word, bool good, bool settled, bool pathOV) {
+  frame.draw(panel::format(panel::INT8_WORD, word, good && settled, pathOV));
+}
+```
+
+表示先への転送は表示器側の `showGFX` または `showLVGL` を使う。盤面の INT8 で −106 は DEC −106、HEX 96、ポート上では FF96。FP16 の例 C380 は DEC −3.75 と HEX C380。FP16 は表示器単体での試験に限る。CPU への接続前に型を区別する方法、全 16 bit の誤り検査、更新のタイミングを決める。表示器の電源・レベル変換、ピン配置は未確定。
 
 ## KiCad と製造の確認順
 

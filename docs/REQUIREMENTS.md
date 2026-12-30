@@ -2,7 +2,7 @@
 
 モジュールを並べてつなぎ、そのつなぎ方を計算式として動かす卓上の計算機の要件。盤の並べ方は [ARCHITECTURE.md](ARCHITECTURE.md)、実物の条件は [hw/README.md](../hw/README.md) に書く。ポートとユニット 1 個ごとの回路構造は [NumberHardwareCalculateStructure](https://github.com/radiann-kswg/NumberHardwareCalculateStructure) が正本。
 
-**この版は審査前の下書き。** 所有者が決めたのは、名前の意味（R1）、電子ブロックを構成の参考にすること（R12）、二つのリポジトリの分け方（3 章）だけ。「既定」は作業者の案で、変えるときはこの文書を先に直す。回路・部品・基板・発注の承認は含まない。
+**この版は審査前の下書き。** 所有者の指定は名前の意味（R1）、電子ブロックを構成の参考にすること（R12）、表示する型と基数（R13）、リポジトリの分け方（3 章）。「既定」は作業者の案で、変えるときはこの文書を先に直す。回路・部品・基板・発注の承認は含まない。
 
 ## 1. 目的と、作らないもの
 
@@ -14,7 +14,7 @@
 
 ## 2. 用語
 
-語・型・ポート・段の OV・経路の OV・ERR は、ポートの約束（[PORT.md](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/main/docs/PORT.md)）で定める。ここでは、組み合わせるときの言葉だけを定める。
+語・型・ポート・段の OV・経路の OV・ERR は、ポートの約束（[PORT.md](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/8493c09939ad3c57c9ab78bc8fc530b25c276bff/docs/PORT.md)）で定める。ここでは、組み合わせるときの言葉だけを定める。
 
 | 用語 | 意味 |
 |---|---|
@@ -24,7 +24,7 @@
 
 型番 `NumHwCP8x2` は、文書の表題と冒頭だけに書く。コード・ファイル名・データには入れず、改名を文字の置き換えだけで済ませられるようにする。
 
-## 3. 二つのリポジトリの分け方
+## 3. リポジトリの分け方
 
 所有者の指定（2026-12-30）。細かい線引きは作業者の読み。
 
@@ -32,9 +32,10 @@
 |---|---|
 | NumberHardwareCalculateStructure | 演算子 1 ユニットごとの回路構造。全ユニットに共通するポートと信号の約束、ユニット 1 個の論理モデルと検査 |
 | NumberHardwareCalculateProcessor（ここ） | 計算機 `NumHwCP8x2` そのもの。この要件と段階、盤と並べ方、結線の例と検査、電源・接点・筐体、全体の動作 |
+| [NumberDisplay8x2_for-GFX-and-LVGL](https://github.com/radiann-kswg/NumberDisplay8x2_for-GFX-and-LVGL) | 数値の書式、画面、字形、GFX・LVGL 描画、単体試験 |
 
-- 参照の向きは Processor から Structure への一方向。`structure/` と `collection/` をサブモジュールとして参照し、内容を写さない。
-- 迷うときは「ユニット 1 個だけで確かめられるか」で分ける。確かめられるものは Structure、2 個以上をつないで初めて分かるものは Processor。
+- Processor は回路を `structure/`、数字表示を `display/`、部品資料を `collection/` にサブモジュールとして固定する。
+- 迷うときは「ユニット 1 個だけで確かめられるか」で分ける。表示用ソフトウェアを除く単体回路は Structure、2 個以上をつないで初めて分かるものは Processor。
 
 ## 4. 要件の案
 
@@ -46,7 +47,7 @@
 | R2 | INT8 の語 | D15〜D8 は D7 の写し。写しになっていない語は ERR | Structure PORT | 既定 |
 | R3 | 範囲を外れたとき | 8 bit に折り返した値と OV を出す | Structure PORT | 既定 |
 | R4 | 途中で外れたとき | 折り返した値で続け、経路の OV を最後まで運ぶ。型の変換は、経路の OV が立っていたら ERR にする | ここ | 二者 DR（N5） |
-| R5 | 乗算の出力 | 全積の INT16 を主な出力とし、INT8＋OV の出力を別のポートに出す案。現モデルは INT8 出力と全積の観測点 | [Structure MUL8](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/main/docs/units/MUL8.md) | 二者 DR（N6） |
+| R5 | 乗算の出力 | 全積の INT16 を主な出力とし、INT8＋OV の出力を別のポートに出す案。現モデルは INT8 出力と全積の観測点 | [Structure MUL8](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/8493c09939ad3c57c9ab78bc8fc530b25c276bff/docs/units/MUL8.md) | 二者 DR（N6） |
 | R6 | 未接続と単線断線 | 全抜けの `0xFF00` に加え、P・OK で各入力を検査し、不良経路の数値を消す案 | Structure PORT・[故障時の動作](FAULTS.md) | 二者 DR（N2） |
 | R7 | 出力どうしの接続 | コネクタの形で物理的につながらないようにする | hw/README | 二者 DR（N3） |
 | R8 | 1 つの値を複数へ配る | 現モデルは SPLIT だけが 2 口。演算器自体を 2 出力にする案と比較 | ここ。SPLIT の回路は Structure | 二者 DR（N4） |
@@ -54,6 +55,7 @@
 | R10 | つなぎ替え | 電源を切ってから行う。通電中の抜き差しは対象外 | ここ | 既定 |
 | R11 | クロック | 段階 1〜3 は使わず、整定を待って読む。段階 6 で START・VALID を足す | ここ | 既定 |
 | R12 | 並べ方 | 4×3 の盤にタイルを置き、隣り合う辺の出力と入力がつながる。電子ブロック（学研 EX-150）を構成の参考にし、名前・意匠・資料の図は写さない | ARCHITECTURE | 参考にすることは所有者が確認済み（2026-12-30）。盤の大きさとタイルの形は案で、論理の模型だけ。実物の接点と、配線だけのタイルは二者 DR（N3・N7） |
+| R13 | 数字表示 | 1 byte の整数と 2 byte の浮動小数を十進・十六進で表示。GFX・LVGL を検討 | [表示の接続](../hw/README.md) | 型と基数は所有者の指定。INT8 または binary16 の十進・十六進併記、128×64 と字形は試作案 |
 
 ### R4 の根拠（INT8 の加算 3 項、全 16,777,216 組）
 
