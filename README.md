@@ -16,7 +16,7 @@ node sim/demo.mjs
 node sim/verify.mjs
 ```
 
-開発中に限り、環境変数 `NUMHWC_STRUCTURE` に独立した上流のルートを指定できる。固定版を試すときは変数を解除し、起動時に `Local Structure` と表示されないことを確認する。
+開発中に限り、環境変数 `BLUEPRINT_STRUCTURE_DIR` に独立した上流のルートを指定できる。固定版を試すときは変数を解除し、起動時に `Local Structure` と表示されないことを確認する。
 
 | 実験 | 読み取ること |
 |---|---|

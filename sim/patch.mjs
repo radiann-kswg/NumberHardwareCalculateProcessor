@@ -2,12 +2,12 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { existsSync } from 'node:fs';
 
-const local = process.env.NUMHWC_STRUCTURE;
+const local = process.env.BLUEPRINT_STRUCTURE_DIR;
 const model = local ? pathToFileURL(resolve(local, 'model/gates.mjs')) :
   new URL('../structure/model/gates.mjs', import.meta.url);
 if (local) console.error('Local Structure:', model.href);
 if (!existsSync(model)) {
-  throw new Error('Missing model/gates.mjs. Run git submodule update --init -- structure or check NUMHWC_STRUCTURE (README.md).');
+  throw new Error('Missing model/gates.mjs. Run git submodule update --init -- structure or check BLUEPRINT_STRUCTURE_DIR (README.md).');
 }
 const { encode, add8, mul8, decode } = await import(model);
 export { decode };
