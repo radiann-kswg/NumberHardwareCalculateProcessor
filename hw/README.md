@@ -14,7 +14,7 @@
 
 `node sim/demo.mjs examples/board-pair.json` の出力から、分配器 C1 の西辺 Y1 が B1 の東辺 A、南辺 Y2 が C2 の北辺 B に向かうことを確認する。B2 の東辺 Y1 は C2 の西辺 A、北辺 Y2 は B1 の南辺 B に向かう。二口を一括して扱わず、個々のリンクで D0〜D15 と状態線の対応を記録する。
 
-上流の [4 語の検査](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/73bade0537145c1670f5695a5fa041be22511616/docs/ELECTRICAL.md) は受信端を観測できることが前提。とくに配線タイルをまたぐ経路は、到着点だけの比較では異常の位置が分からない。接点と配線長を数え、バッファを挟む位置ごとに負荷と整定の条件を分けて確認する。
+上流の [4 語の検査](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/7ee5f0e588d30a1c9598d5e34e8a7ad3ff64d74d/docs/ELECTRICAL.md) は受信端を観測できることが前提。とくに配線タイルをまたぐ経路は、到着点だけの比較では異常の位置が分からない。接点と配線長を数え、バッファを挟む位置ごとに負荷と整定の条件を分けて確認する。
 
 ## 断線対策を含む接点案
 
@@ -22,7 +22,7 @@
 
 26 極を数値 16、経路 OV・P・OK 各 1、GND 6、VALID 予約 1 に割り当てる案。従来案の ERR は受信側で生成し、空いた線を OK、予備を P にする。電源は別系統。空きはなく、型識別を追加する場合は再検討が必要。予約極は未接続の論理入力を作らない。ピン番号や GND 配置は未決。
 
-各入力端に [単線点検の 2 語と OK=0 の試験](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/73bade0537145c1670f5695a5fa041be22511616/docs/PORT.md) を適用できる試験送信器を検討する。受信データ、検査出力、表示許可を別々に観測する。計算結果だけから断線箇所を推定しない。
+各入力端に [単線点検の 2 語と OK=0 の試験](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/7ee5f0e588d30a1c9598d5e34e8a7ad3ff64d74d/docs/PORT.md) を適用できる試験送信器を検討する。受信データ、検査出力、表示許可を別々に観測する。計算結果だけから断線箇所を推定しない。
 
 表示抑止案は設定変更前に全数値を消し、設定のバウンス終了から各分岐の最終受信検査までの最長経路が整定してから読取りを許す。表示器は読取り許可と局所 GOOD が揃ったときだけ数値を出す。瞬断を記憶する機能、消灯制御の回路、電源投入時の状態は未設計。各ブロックの最大電流、GND 差、逆接・短絡・無通電側への流入を盤面全体で審査する。
 

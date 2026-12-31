@@ -14,7 +14,7 @@
 
 ## 2. 用語
 
-語・型・ポート・段の OV・経路の OV・ERR は、ポートの約束（[PORT.md](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/73bade0537145c1670f5695a5fa041be22511616/docs/PORT.md)）で定める。ここでは、組み合わせるときの言葉だけを定める。
+語・型・ポート・段の OV・経路の OV・ERR は、ポートの約束（[PORT.md](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/7ee5f0e588d30a1c9598d5e34e8a7ad3ff64d74d/docs/PORT.md)）で定める。ここでは、組み合わせるときの言葉だけを定める。
 
 | 用語 | 意味 |
 |---|---|
@@ -47,7 +47,7 @@
 | R2 | INT8 の語 | D15〜D8 は D7 の写し。写しになっていない語は ERR | Structure PORT | 既定 |
 | R3 | 範囲を外れたとき | 8 bit に折り返した値と OV を出す | Structure PORT | 既定 |
 | R4 | 途中で外れたとき | 折り返した値で続け、経路の OV を最後まで運ぶ。型の変換は、経路の OV が立っていたら ERR にする | ここ | 二者 DR（N5） |
-| R5 | 乗算の出力 | 全積の INT16 を主な出力とし、INT8＋OV の出力を別のポートに出す案。現モデルは INT8 出力と全積の観測点 | [Structure MUL8](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/73bade0537145c1670f5695a5fa041be22511616/docs/units/MUL8.md) | 二者 DR（N6） |
+| R5 | 乗算の出力 | 全積の INT16 を主な出力とし、INT8＋OV の出力を別のポートに出す案。現モデルは INT8 出力と全積の観測点 | [Structure MUL8](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/7ee5f0e588d30a1c9598d5e34e8a7ad3ff64d74d/docs/units/MUL8.md) | 二者 DR（N6） |
 | R6 | 未接続と単線断線 | 段階 1 は P・OK と符号検査で不良経路の数値を消す。同値の持続断を調べる窓比較は 1 線で試験 | Structure PORT・WINDOW、[故障時の動作](FAULTS.md) | N2 所有者決定（2026-12-30）。全線への窓比較、引き抵抗値、部品は未決 |
 | R7 | 出力どうしの接続 | コネクタの形で物理的につながらないようにする | hw/README | 二者 DR（N3） |
 | R8 | 1 つの値を複数へ配る | 現モデルは SPLIT だけが 2 口。演算器自体を 2 出力にする案と比較 | ここ。SPLIT の回路は Structure | 二者 DR（N4） |
