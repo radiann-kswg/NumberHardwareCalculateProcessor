@@ -18,7 +18,7 @@
 
 ## 2. 用語
 
-語・型・ポート・段の OV・経路の OV・ERR は、ポートの約束（[PORT.md](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/7ee5f0e588d30a1c9598d5e34e8a7ad3ff64d74d/docs/PORT.md)）で定める。ここでは、組み合わせるときの言葉だけを定める。
+語・型・ポート・段の OV・経路の OV・ERR は、ポートの約束（[PORT.md](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/8d9ce0402b81a2794dea869aaa9a304a99ea30e9/docs/PORT.md)）で定める。ここでは、組み合わせるときの言葉だけを定める。
 
 | 用語 | 意味 |
 |---|---|
@@ -51,7 +51,7 @@
 | R2 | INT8 の語 | D15〜D8 は D7 の写し。写しになっていない語は ERR。整数は 1 byte に固定し、収まらない数は FP16（段階 4 以降）で扱う | Structure PORT | 語の形は既定。整数を 1 byte に固定することは所有者の方針（2026-12-31） |
 | R3 | 範囲を外れたとき | 8 bit に折り返した値と OV を出す | Structure PORT | 既定 |
 | R4 | 途中で外れたとき | 折り返した値で続け、経路の OV（入力の経路 OV と段の OV の論理和）を最後まで運ぶ。定数の経路 OV は 0。型の変換は、経路の OV が立っていたら入口で ERR にする | ここ | 既定採用（N5、2026-12-31） |
-| R5 | 乗算の出力 | 段階 0〜2 は INT8＋OV を出力し、全積は観測点だけにする。全積の INT16 を主な出力にする案は、型の識別と保護符号の設計を組にして決め直す | [Structure MUL8](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/7ee5f0e588d30a1c9598d5e34e8a7ad3ff64d74d/docs/units/MUL8.md) | 仮枠（N6、2026-12-31）。段階 4 の前に再判断 |
+| R5 | 乗算の出力 | 段階 0〜2 は INT8＋OV を出力し、全積は観測点だけにする。全積の INT16 を主な出力にする案は、型の識別と保護符号の設計を組にして決め直す | [Structure MUL8](https://github.com/radiann-kswg/NumberHardwareCalculateStructure/blob/8d9ce0402b81a2794dea869aaa9a304a99ea30e9/docs/units/MUL8.md) | 仮枠（N6、2026-12-31）。段階 4 の前に再判断 |
 | R6 | 未接続と単線断線 | 段階 1 は P・OK と符号検査で不良経路の数値を消す。同値の持続断を調べる窓比較は 1 線で試験 | Structure PORT・WINDOW、[故障時の動作](FAULTS.md) | 仮枠（N2、2026-12-30・31）。窓比較は 1 線の結果を見て、段階 1 の回路図に入る前に再判断。引き抵抗値と部品は未決 |
 | R7 | 出力どうしの接続 | コネクタの形で物理的につながらないようにする。初回の試作は、送受を区別した短い着脱ブリッジ | hw/README | 仮枠（N3、2026-12-31）。26 極の配分は案。ピン番号、GND の配置、誤挿し防止の形は段階 0 で決める |
 | R8 | 1 つの値を複数へ配る | 分けるのは SPLIT だけ。検査済みの信号を独立した 2 組のドライバへ出し、1 つの出力を電気的に二分岐しない。演算器の 2 出力化は比較に留める | ここ。SPLIT の回路は Structure | 既定採用（N4、2026-12-31）。2 出力化は段階 3 以降で再判断 |
